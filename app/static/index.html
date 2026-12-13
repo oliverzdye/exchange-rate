@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f5d84" />
+  <meta name="description" content="美元兑人民币在岸/离岸汇率趋势预测与驱动因素分析，面向外贸财务人员" />
+  <link rel="icon" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>汇率趋势预测 · USD/CNY 决策终端</title>
+  <link rel="stylesheet" href="./css/app.css?v=20261128-2" />
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="mark"><img src="./favicon.svg" alt="" /></div>
+      <div>汇率趋势预测<small>FX TERMINAL · 在岸 CNY / 离岸 CNH</small></div>
+    </div>
+    <nav class="desktop">
+      <button data-view="overview" class="active" aria-current="page">总览</button>
+      <button data-view="forecast">预测详情</button>
+      <button data-view="backtest">验证</button>
+      <button data-view="tools">操作中心</button>
+    </nav>
+    <button class="profile-btn" id="profileBtn" title="切换业务视角，影响「对我方有利/不利」标注">视角：收美元</button>
+    <button class="refresh-btn" id="refreshBtn" title="刷新数据并重算预测">⟳ 刷新</button>
+  </div>
+</header>
+
+<main>
+  <div class="banner" id="filePreviewBanner" role="status">当前为文件预览。请运行 <code>python run.py</code>，然后<a href="http://127.0.0.1:8000/">打开本地服务</a>加载行情与预测。</div>
+  <div class="banner" id="demoBanner" role="status" aria-live="polite">⚠ 当前使用离线演示数据（数据源不可达），图表与预测仅供界面演示。恢复网络后点击「刷新」加载真实数据。</div>
+  <div class="data-context" id="dataContext" aria-live="polite">
+    <span class="context-label">当前决策上下文</span>
+    <span id="contextMarket">在岸 CNY</span>
+    <span class="context-sep">·</span>
+    <span id="contextProfile">收美元</span>
+    <span class="context-sep">·</span>
+    <span id="contextFreshness">数据状态加载中</span>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="termTip"></div>
+
+  <!-- ============ 总览 ============ -->
+  <section class="view active" id="view-overview">
+    <div class="overview-hero">
+      <div>
+        <div class="hero-eyebrow">USD/CNY · 汇率决策总览</div>
+        <h1>美元兑人民币决策总览</h1>
+        <p>查看当前行情、预测区间和关键事件，确定结汇或购汇时点。</p>
+      </div>
+      <div class="hero-meta" id="heroStatus">
+        <span class="status-dot"></span>
+        <span>数据状态加载中</span>
+      </div>
+    </div>
+    <div class="grid cols-4 rate-row" id="rateRow">
+      <div class="card rate-main"><div class="label">USD/CNY <span class="term" data-g="在岸人民币">在岸<sup class="tmi">i</sup></span></div><div class="num" id="rateCNY">--</div><div class="sub" id="rateCNYSub">加载中</div></div>
+      <div class="card rate-main"><div class="label">USD/CNH <span class="term" data-g="离岸人民币">离岸<sup class="tmi">i</sup></span></div><div class="num" id="rateCNH">--</div><div class="sub" id="rateCNHSub">香港市场价</div></div>
+      <div class="card rate-main"><div class="label">CNH-CNY 价差</div><div class="num" id="rateSpread">--</div><div class="sub">离岸减在岸 · 情绪指标</div></div>
+      <div class="card rate-main"><div class="label"><span class="term" data-g="现汇买入价">中行现汇买入价<sup class="tmi">i</sup></span></div><div class="num" id="rateBOC">--</div><div class="sub" id="bocSub">银行结算参考</div></div>
+    </div>
+
+    <h2 class="section-title" id="overviewForecastTitle">先看结论 · 在岸 CNY</h2>
+    <div class="seg-row" style="margin-bottom:12px">
+      <div class="field" style="max-width:200px">
+        <select id="ovMarket"><option value="CNY">在岸 CNY</option><option value="CNH">离岸 CNH</option></select>
+      </div>
+    </div>
+    <div class="grid cols-3" id="forecastCards"></div>
+    <div id="decisionSummary" class="decision-summary" aria-live="polite"></div>
+
+    <div class="grid cols-2" style="margin-top:14px">
+      <div class="card">
+        <h3>驱动因素多空力量对比</h3>
+        <div class="power-bar" id="powerBar"></div>
+        <div class="power-legend" id="powerLegend"></div>
+        <div id="powerAdvice" class="factor-detail" style="margin-top:12px"></div>
+      </div>
+        <div class="card">
+        <h3 id="overviewChartTitle">近 30 天 USD/CNY 走势</h3>
+        <div class="chart-wrap"><div class="chart sm" id="ovChart" role="img" aria-label="汇率历史走势"></div></div>
+      </div>
+    </div>
+
+    <h2 class="section-title">政策与市场新闻</h2>
+    <div class="card">
+      <div class="news-head">
+        <div id="newsMood" class="news-mood">加载中…</div>
+        <button class="btn" id="newsRefreshBtn">⟳ 抓取最新</button>
+      </div>
+      <div id="newsFeed" class="news-feed"><div class="loading">正在抓取新浪财经汇率新闻…</div></div>
+      <div id="newsPager" class="news-pager"></div>
+    </div>
+
+    <h2 class="section-title">近期关键事件</h2>
+    <div class="card"><div id="ovEvents"></div></div>
+  </section>
+
+  <!-- ============ 预测详情 ============ -->
+  <section class="view" id="view-forecast">
+    <div class="form-row" style="margin-bottom:14px">
+      <div class="field"><label>市场</label>
+        <select id="fcMarket"><option value="CNY">在岸 CNY</option><option value="CNH">离岸 CNH</option></select></div>
+      <div class="field"><label>预测期限</label>
+        <select id="fcHorizon"><option value="1W">1 周</option><option value="2W">2 周</option><option value="4W">4 周（约 1 个月）</option><option value="8W">8 周（约 2 个月）</option><option value="13W">13 周（约 3 个月）</option><option value="26W">26 周（约 6 个月）</option></select></div>
+    </div>
+
+    <div class="card forecast-chart-card">
+      <div class="forecast-chart-head">
+        <h3>汇率走势与预测</h3>
+        <div class="forecast-chart-range">
+          <span id="fcHistoryLabel">历史交易日</span>
+          <div class="forecast-chart-range-buttons" id="fcHistoryRange" role="group" aria-labelledby="fcHistoryLabel">
+            <button type="button" data-days="30" aria-pressed="true">30 日</button>
+            <button type="button" data-days="90" aria-pressed="false">90 日</button>
+            <button type="button" data-days="180" aria-pressed="false">180 日</button>
+          </div>
+        </div>
+      </div>
+      <dl class="forecast-chart-metrics">
+        <div><dt>历史区间涨跌</dt><dd id="fcHistoryChange">—</dd></div>
+        <div><dt>期末预测中位</dt><dd id="fcMedianEnd">—</dd></div>
+        <div><dt>期末 80% 区间</dt><dd id="fcRangeEnd">—</dd></div>
+      </dl>
+      <div class="chart-wrap forecast-plot">
+        <div class="forecast-chart-unit">人民币 / 美元</div>
+        <div class="chart" id="fcChart" role="img" aria-label="历史与预测汇率走势"></div>
+        <ul class="forecast-chart-legend" id="fcChartLegend" aria-label="图例">
+          <li><button type="button" data-series="历史" aria-pressed="true"><i aria-hidden="true"></i>历史</button></li>
+          <li><button type="button" data-series="预测中位" aria-pressed="true"><i class="median" aria-hidden="true"></i>预测中位</button></li>
+          <li><button type="button" data-series="随机游走基准" aria-pressed="true"><i class="baseline" aria-hidden="true"></i>基准（持平）</button></li>
+          <li><i class="outer-band" aria-hidden="true"></i>80% 区间</li>
+          <li><i class="inner-band" aria-hidden="true"></i>50% 区间</li>
+        </ul>
+      </div>
+      <div class="disclaimer" id="forecastSourceNote"></div>
+    </div>
+
+    <div class="grid cols-2" style="margin-top:14px">
+      <div class="card">
+        <h3>模型预测明细</h3>
+        <div id="modelDetail" class="loading">加载中</div>
+      </div>
+      <div class="card factor-balance-card">
+        <h3 id="factorBalanceTitle">各类因素的多空力量</h3>
+        <div class="chart-wrap">
+          <table class="factor-balance-table" aria-labelledby="factorBalanceTitle" aria-describedby="factorBalanceNote">
+            <thead><tr>
+              <th scope="col">因素类别</th>
+              <th scope="col" class="factor-balance-usd">利多美元</th>
+              <th scope="col" class="factor-balance-cny">利多人民币</th>
+            </tr></thead>
+            <tbody id="factorBalanceRows">
+              <tr><td colspan="3" class="factor-balance-empty">正在加载因素数据…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="factor-balance-note" id="factorBalanceNote">各列分值为同类、同方向因素的规则权重之和，条长采用同一尺度。</p>
+      </div>
+    </div>
+
+    <h2 class="section-title">深度研判</h2>
+    <div id="deepDive"></div>
+
+    <h2 class="section-title">驱动因素分析</h2>
+    <div id="factorList"></div>
+
+    <h2 class="section-title">未来 6 个月关键事件日历</h2>
+    <div class="grid cols-2">
+      <div class="card"><div id="fcEvents"></div></div>
+      <div class="card">
+        <h3>CNH-CNY 价差（近 180 天）</h3>
+        <div class="chart-wrap"><div class="chart sm" id="spreadChart" role="img" aria-label="离岸与在岸价差走势"></div></div>
+        <div class="disclaimer">离岸价持续高于在岸价通常反映离岸市场做空人民币情绪升温。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 回测验证 ============ -->
+  <section class="view" id="view-backtest">
+    <h2 class="section-title">模型历史准确性（周度滚动回测）</h2>
+    <div class="form-row" style="margin-bottom:12px">
+      <div class="field" style="max-width:200px">
+        <label for="btMarket">回测市场</label>
+        <select id="btMarket"><option value="CNY">在岸 CNY</option><option value="CNH">离岸 CNH</option></select>
+      </div>
+      <div class="field" style="max-width:200px">
+        <label for="btProfile">换汇方向</label>
+        <select id="btProfile"><option value="export">收美元（结汇）</option><option value="import">付美元（购汇）</option></select>
+      </div>
+    </div>
+    <p id="btPerspectiveNote" class="bt-note" style="margin-bottom:12px"></p>
+    <div id="btStats" class="loading" role="status"></div>
+    <div id="btStatsGrid" class="bt-matrix" style="display:none"></div>
+    <div class="card" style="margin-top:14px">
+      <h3>4 周预测 vs 实际</h3>
+      <div class="chart-wrap"><div class="chart" id="btChart" role="img" aria-label="预测与实际汇率对比"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>4 周回测明细</h3>
+      <div style="overflow-x:auto" id="btTable"></div>
+    </div>
+  </section>
+
+  <!-- ============ 工具箱 ============ -->
+  <section class="view" id="view-tools">
+    <h2 class="section-title">操作中心 · 结汇 / 购汇模拟器</h2>
+    <div class="card">
+      <div class="form-row">
+        <div class="field"><label for="simMarket">市场</label>
+          <select id="simMarket"><option value="CNY">在岸 CNY</option><option value="CNH">离岸 CNH</option></select></div>
+        <div class="field"><label for="simAmount">金额（美元）</label><input type="number" id="simAmount" value="100000" min="100" /></div>
+        <div class="field"><label>操作方向</label>
+          <select id="simAction"><option value="settle">结汇（卖出美元）</option><option value="buy">购汇（买入美元）</option></select></div>
+        <div class="field"><label>预测期限</label>
+          <select id="simHorizon"><option value="1W">1 周</option><option value="2W">2 周</option><option value="4W">4 周（约 1 个月）</option><option value="8W">8 周（约 2 个月）</option><option value="13W">13 周（约 3 个月）</option><option value="26W">26 周（约 6 个月）</option></select></div>
+        <div class="field"><label>预算汇率（可选）</label><input type="number" step="0.0001" id="simBudget" placeholder="如 6.70" /></div>
+        <button class="btn" id="simBtn">开始模拟</button>
+      </div>
+      <div id="simResult" style="margin-top:14px"></div>
+    </div>
+
+    <h2 class="section-title">目标价预警</h2>
+    <div class="card">
+      <div class="form-row">
+        <div class="field"><label>市场</label>
+          <select id="alMarket"><option value="CNY">在岸 CNY</option><option value="CNH">离岸 CNH</option></select></div>
+        <div class="field"><label>条件</label>
+          <select id="alOp"><option value="above">高于</option><option value="below">低于</option></select></div>
+        <div class="field"><label>目标汇率</label><input type="number" step="0.0001" id="alThreshold" placeholder="如 7.15" /></div>
+        <div class="field"><label>备注</label><input type="text" id="alNote" placeholder="如：出口订单回款结汇目标价" /></div>
+        <button class="btn" id="alAdd">添加预警</button>
+      </div>
+      <div id="alertList" style="margin-top:10px"></div>
+      <div class="disclaimer">预警每分钟自动检查一次；可配置 ALERT_WEBHOOK_URL 环境变量推送到企业微信/钉钉/飞书机器人。</div>
+    </div>
+
+    <h2 class="section-title">月度汇率展望报告</h2>
+    <div class="report-card">
+      <div class="report-toolbar" style="margin-bottom:12px">
+        <div class="field report-market-field">
+          <label for="reportMarket">报告市场</label>
+          <select id="reportMarket"><option value="CNY">在岸 CNY</option><option value="CNH">离岸 CNH</option></select>
+        </div>
+        <button class="btn secondary" id="reportRefresh">重新生成报告</button>
+      </div>
+      <div class="report-content" id="reportContent">加载中…</div>
+    </div>
+  </section>
+
+  <p class="disclaimer" id="disclaimer">
+    免责声明：本应用的预测由量化模型（ARIMA + 指数平滑融合）与规则化因素引擎生成，仅供决策参考，不构成任何投资建议。
+    汇率受政策与突发事件影响可能显著偏离预测区间，请结合自身风险承受能力决策。
+  </p>
+</main>
+
+  <nav class="mobile" aria-label="主导航">
+  <button data-view="overview" class="active" aria-current="page">总览</button>
+  <button data-view="forecast">预测</button>
+  <button data-view="backtest">验证</button>
+  <button data-view="tools">操作</button>
+</nav>
+
+<script>window.API_BASE = ""; // 分离部署时由构建/部署步骤注入后端地址</script>
+<script src="./vendor/echarts.min.js"></script>
+<script src="./js/app.js?v=20261129-3"></script>
+</body>
+</html>

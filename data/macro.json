@@ -1,0 +1,58 @@
+{
+  "_comment": "宏观经济指标快照。fed_rate_upper/us_cpi_yoy/china_cpi_yoy 每日自动从 FRED 更新；其余项请手工维护。",
+  "us_cpi_yoy": {
+    "value": 4.1,
+    "prev": 4.0,
+    "as_of": "2026-10-01",
+    "source": "美国劳工统计局 BLS（经 FRED）"
+  },
+  "china_cpi_yoy": {
+    "value": -0.1,
+    "prev": -0.1,
+    "as_of": "2025-04-01",
+    "source": "OECD 中国CPI指数（经 FRED）"
+  },
+  "us_pmi_mfg": {
+    "value": 49.1,
+    "prev": 49.9,
+    "as_of": "2026-11-03",
+    "source": "ISM"
+  },
+  "china_mfg_pmi": {
+    "value": 50.2,
+    "prev": 50.1,
+    "as_of": "2026-10-31",
+    "source": "国家统计局"
+  },
+  "fed_rate_upper": {
+    "value": 3.88,
+    "prev": 3.75,
+    "as_of": "2026-10-01",
+    "source": "美联储 FRED（有效联邦基金利率）"
+  },
+  "pboc_lpr_1y": {
+    "value": 3.0,
+    "prev": 3.05,
+    "as_of": "2026-10-20",
+    "source": "中国人民银行"
+  },
+  "china_trade_surplus_bln": {
+    "value": 88.6,
+    "prev": 84.3,
+    "as_of": "2026-11-07",
+    "source": "海关总署（十亿美元/月）"
+  },
+  "china_fx_reserves_trln": {
+    "value": 3.32,
+    "prev": 3.31,
+    "as_of": "2026-11-07",
+    "source": "国家外汇管理局（万亿美元）"
+  },
+  "tariff_pressure": {
+    "value": 0.4,
+    "prev": 0.6,
+    "as_of": "2026-11-01",
+    "source": "政策综合评估（0-1，越高越不利于人民币）"
+  },
+  "_updated_at": "2026-11-30T12:03:54"
+}

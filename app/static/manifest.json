@@ -1,0 +1,13 @@
+{
+  "name": "汇率趋势预测 · USD/CNY 决策助手",
+  "short_name": "汇率预测",
+  "description": "美元兑人民币在岸/离岸汇率趋势预测与驱动因素分析，面向外贸财务人员",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070b14",
+  "theme_color": "#1f5d84",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

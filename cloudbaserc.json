@@ -1,0 +1,6 @@
+{
+  "envId": "amazing-sturgeon-d8edcvqf86f3ab1",
+  "cloudrun": {
+    "name": "usdcny-forecast"
+  }
+}

@@ -1,0 +1,9 @@
+fastapi>=0.110
+uvicorn>=0.29
+pandas>=2.2,<3
+numpy>=1.26
+statsmodels>=0.14
+requests>=2.31
+beautifulsoup4>=4.12
+# 新闻爬虫框架（内置请求队列/重试/超时/并发；未安装或异常时自动回退 requests+bs4）
+crawlee>=1.0,<2
